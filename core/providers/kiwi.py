@@ -24,7 +24,7 @@ class KiwiProvider(FlightProvider):
                 "fly_to": destination,
                 "date_from": date,
                 "date_to": date,
-                "curr": "BRL"
+                "curr": self.currency
             }
             
             response = requests.get(url, headers=headers, params=params)

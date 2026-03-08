@@ -28,11 +28,12 @@ show_scanner() {
 }
 
 # Display Banner
+CURRENCY=$(python3 -c "import sys; sys.path.append('core'); import session; print(session.get_currency())")
 if [ -f "$BANNER_PATH" ]; then
     echo -e "${CYAN}"
     cat "$BANNER_PATH"
     echo -e "${NC}"
-    echo -e "${MAGENTA}${BOLD}>> NETWORK STATUS: ${GREEN}ENCRYPTED${NC} | ${MAGENTA}VERSION: ${CYAN}2.0.7-BETA${NC}\n"
+    echo -e "${MAGENTA}${BOLD}>> NETWORK STATUS: ${GREEN}ENCRYPTED${NC} | ${MAGENTA}VERSION: ${CYAN}2.0.7-BETA${NC} | ${MAGENTA}CURRENCY: ${YELLOW}${CURRENCY}${NC}\n"
 else
     echo -e "${CYAN}${BOLD}=== SkyPulse CLI ===${NC}\n"
 fi
@@ -42,6 +43,15 @@ COMMAND=$1
 shift
 
 case $COMMAND in
+    currency)
+        NEW_CURR=$1
+        if [[ -z "$NEW_CURR" ]]; then
+            echo -e "${RED}Usage: ./skypulse.sh currency [USD/BRL/EUR/etc]${NC}"
+            exit 1
+        fi
+        python3 -c "import sys; sys.path.append('core'); import session; session.set_currency('$NEW_CURR')"
+        echo -e "${GREEN}[✓] Session currency set to $NEW_CURR${NC}"
+        ;;
     search)
         ORIGIN=$1
         DESTINATION=$2

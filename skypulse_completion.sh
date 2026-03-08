@@ -3,7 +3,7 @@ _skypulse_completion() {
     COMPREPLY=()
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
-    opts="search alert check codes"
+    opts="search alert check codes currency"
 
     case "${prev}" in
         search|alert)

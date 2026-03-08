@@ -31,12 +31,14 @@ Based on the `README.md`, the project is planned to follow this structure:
 - **Create Alert:** `./skypulse.sh alert [ORIGIN] [DEST] [DATE] [MAX_PRICE]`
 - **Check Alerts:** `./skypulse.sh check`
 - **Lookup Codes:** `./skypulse.sh codes [CITY/COUNTRY/CODE]`
+- **Set Currency:** `./skypulse.sh currency [USD/EUR/BRL/...]`
 
 ## ⌨️ Shell Integration
-- **Autocomplete:** Source `skypulse_completion.sh` to enable TAB completion for airport codes in `search` and `alert` commands.
+- **Autocomplete:** Source `skypulse_completion.sh` to enable TAB completion for airport codes and commands.
 - **Usage:** `source skypulse_completion.sh`
 
 ## 📝 Development Conventions
+- **Session Management:** Use `core/session.py` for per-session settings like currency.
 - **Modular Providers:** New flight sources should be implemented as isolated modules in `core/providers/` inheriting from `FlightProvider`.
 - **Airport Data:** The `data/airports.json` file serves as the local registry for autocomplete and lookups.
 - **Interface Consistency:** Providers must follow the `search(origin, destination, date) -> List[Dict]` interface.

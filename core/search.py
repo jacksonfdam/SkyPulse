@@ -6,6 +6,7 @@ from providers.amadeus import AmadeusProvider
 from providers.skyscanner import SkyscannerProvider
 from providers.google_flights import GoogleFlightsProvider
 from airports import resolve_to_codes
+import session
 
 def parse_dates(date_str):
     """
@@ -63,6 +64,8 @@ def perform_search(origin_query, dest_query, date_query):
 
     # Sort all results by price
     all_results.sort(key=lambda x: x['price'])
+    
+    current_currency = session.get_currency()
 
     # Display results
     print(f"\n{BOLD}{'PROVIDER':<15} {'DEPARTURE':<10} {'ROUTE':<12} {'AIRLINE':<18} {'PRICE':<12} {'STOPS'}{NC}")
@@ -72,7 +75,7 @@ def perform_search(origin_query, dest_query, date_query):
         provider_name = f"{flight['provider']}".ljust(15)
         route = f"{flight.get('origin', '???')}->{flight.get('destination', '???')}".center(12)
         airline = f"{flight['airline']}".ljust(18)
-        price = f"R$ {flight['price']}".rjust(10)
+        price = f"{current_currency} {flight['price']}".rjust(10)
         date = flight.get('date', '??/??/??')
         stops = f"{flight['stops']} stop" if flight['stops'] == 1 else f"{flight['stops']} stops"
         

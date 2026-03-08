@@ -33,7 +33,8 @@ class AmadeusProvider(FlightProvider):
                 originLocationCode=origin,
                 destinationLocationCode=destination,
                 departureDate=formatted_date,
-                adults=1
+                adults=1,
+                currencyCode=self.currency
             )
             
             results = []
