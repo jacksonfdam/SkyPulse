@@ -64,6 +64,8 @@ class AmadeusProvider(FlightProvider):
                 "price": random.randint(2100, 4200),
                 "duration": f"{random.randint(11, 18)}h{random.randint(0, 59):02d}m",
                 "stops": random.randint(1, 2),
+                "origin": origin,
+                "destination": destination,
                 "date": date
             })
         return results

@@ -2,6 +2,11 @@ from typing import List, Dict
 from abc import ABC, abstractmethod
 import os
 from dotenv import load_dotenv
+import sys
+
+# Add parent dir to path to import session
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import session
 
 # Load .env file
 load_dotenv()
@@ -9,9 +14,9 @@ load_dotenv()
 class FlightProvider(ABC):
     def __init__(self):
         self.api_key = os.getenv(f"{self.name.upper()}_API_KEY")
-        # Specialized for Amadeus
         self.api_secret = os.getenv(f"{self.name.upper()}_API_SECRET")
         self.is_live = bool(self.api_key)
+        self.currency = session.get_currency()
 
     @property
     @abstractmethod

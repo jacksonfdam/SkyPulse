@@ -21,6 +21,8 @@ class GoogleFlightsProvider(FlightProvider):
                 "price": random.randint(1500, 3100),
                 "duration": f"{random.randint(10, 16)}h{random.randint(0, 59):02d}m",
                 "stops": random.randint(1, 2),
+                "origin": origin,
+                "destination": destination,
                 "date": date
             })
         

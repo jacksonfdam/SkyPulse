@@ -56,6 +56,8 @@ class KiwiProvider(FlightProvider):
                 "price": random.randint(1800, 3500),
                 "duration": f"{random.randint(9, 15)}h{random.randint(0, 59):02d}m",
                 "stops": random.randint(0, 2),
+                "origin": origin,
+                "destination": destination,
                 "date": date
             })
         return results

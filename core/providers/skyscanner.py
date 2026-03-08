@@ -21,6 +21,8 @@ class SkyscannerProvider(FlightProvider):
                 "price": random.randint(1200, 2800),
                 "duration": f"{random.randint(8, 14)}h{random.randint(0, 59):02d}m",
                 "stops": random.randint(0, 1),
+                "origin": origin,
+                "destination": destination,
                 "date": date
             })
         

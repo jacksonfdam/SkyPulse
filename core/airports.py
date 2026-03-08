@@ -22,6 +22,26 @@ def search_airports(query):
             results.append(a)
     return results
 
+def resolve_to_codes(query):
+    """
+    Resolves a query (can be code, city, or country) to a list of IATA codes.
+    """
+    airports = load_airports()
+    query = query.upper()
+    
+    # First, check if the query is a direct IATA code
+    for a in airports:
+        if a['code'].upper() == query:
+            return [query]
+            
+    # Then check if it's a city or country
+    codes = []
+    for a in airports:
+        if (query in a['city'].upper() or 
+            query in a['country'].upper()):
+            codes.append(a['code'])
+    return codes if codes else [query] # Default to the query if no match
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         # Just list all codes for bash completion

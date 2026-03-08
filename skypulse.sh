@@ -4,20 +4,35 @@
 # A futuristic terminal-based flight search system.
 
 # Colors (ANSI)
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-YELLOW='\033[1;33m'
+CYAN='\033[38;5;51m'
+MAGENTA='\033[38;5;201m'
+GREEN='\033[38;5;82m'
+RED='\033[38;5;196m'
+YELLOW='\033[38;5;226m'
+BLUE='\033[38;5;21m'
+ORANGE='\033[38;5;208m'
 BOLD='\033[1m'
-NC='\033[0m' # No Color
+BLINK='\033[5m'
+NC='\033[0m'
 
 BANNER_PATH="assets/banner.txt"
+
+show_scanner() {
+    local message=$1
+    echo -ne "${MAGENTA}${BOLD}[SYSTEM]${NC} ${CYAN}${message}${NC}"
+    for i in {1..3}; do
+        sleep 0.2
+        echo -ne "${MAGENTA}.${NC}"
+    done
+    echo -e "\n"
+}
 
 # Display Banner
 if [ -f "$BANNER_PATH" ]; then
     echo -e "${CYAN}"
     cat "$BANNER_PATH"
     echo -e "${NC}"
+    echo -e "${MAGENTA}${BOLD}>> NETWORK STATUS: ${GREEN}ENCRYPTED${NC} | ${MAGENTA}VERSION: ${CYAN}2.0.7-BETA${NC}\n"
 else
     echo -e "${CYAN}${BOLD}=== SkyPulse CLI ===${NC}\n"
 fi
@@ -33,12 +48,13 @@ case $COMMAND in
         DATE=$3
         
         if [[ -z "$ORIGIN" || -z "$DESTINATION" || -z "$DATE" ]]; then
-            echo -e "${RED}Usage: ./skypulse.sh search [ORIGIN] [DEST] [DATE]${NC}"
-            echo -e "Example: ./skypulse.sh search GRU LIS 15/04/2026"
+            echo -e "${RED}Usage: ./skypulse.sh search [ORIGIN] [DEST] [DATE/RANGE]${NC}"
+            echo -e "Example: ./skypulse.sh search GRU NYC 15/04/2026"
+            echo -e "Range:   ./skypulse.sh search GRU NYC 15/04/2026-22/04/2026"
             exit 1
         fi
         
-        echo -e "${YELLOW}> Searching flights $ORIGIN → $DESTINATION ($DATE)${NC}\n"
+        show_scanner "INTERCEPTING PACKETS FOR $ORIGIN -> $DESTINATION"
         python3 core/search.py "$ORIGIN" "$DESTINATION" "$DATE"
         ;;
     
