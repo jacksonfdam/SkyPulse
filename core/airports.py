@@ -22,6 +22,14 @@ def search_airports(query):
             results.append(a)
     return results
 
+def get_airport_details(code):
+    airports = load_airports()
+    code = code.upper()
+    for a in airports:
+        if a['code'] == code:
+            return a
+    return None
+
 def resolve_to_codes(query):
     """
     Resolves a query (can be code, city, or country) to a list of IATA codes.

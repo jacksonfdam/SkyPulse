@@ -1,72 +1,62 @@
 #!/bin/bash
 
-# --- SkyPulse CLI ---
-# A futuristic terminal-based flight search system.
+# --- SkyPulse CLI v2.1 (Cyber Intel Edition) ---
+# MIT License - Copyright (c) 2026 SkyPulse Contributors
 
-# Colors (ANSI)
-CYAN='\033[38;5;51m'
-MAGENTA='\033[38;5;201m'
-GREEN='\033[38;5;82m'
-RED='\033[38;5;196m'
-YELLOW='\033[38;5;226m'
-BLUE='\033[38;5;21m'
-ORANGE='\033[38;5;208m'
+# UI Style Guide Colors
+PRIMARY='\033[38;5;48m'   # Neon Green #00ff88
+MUTED='\033[38;5;84m'     # Muted Green #4aff99
+POSITIVE='\033[38;5;47m'  # Positive #00ff66
+NEGATIVE='\033[38;5;196m' # Negative #ff4d4d
+NC='\033[0m'              # No Color
 BOLD='\033[1m'
-BLINK='\033[5m'
-NC='\033[0m'
 
 BANNER_PATH="assets/banner.txt"
 
 show_scanner() {
     local message=$1
-    echo -ne "${MAGENTA}${BOLD}[SYSTEM]${NC} ${CYAN}${message}${NC}"
-    for i in {1..3}; do
-        sleep 0.2
-        echo -ne "${MAGENTA}.${NC}"
+    echo -ne "${PRIMARY}${BOLD}> ${NC}${MUTED}${message}${NC}"
+    for i in {1..5}; do
+        sleep 0.1
+        echo -ne "${PRIMARY}█${NC}"
     done
     echo -e "\n"
 }
 
-# Display Banner
+# 1. Top Navigation Bar
+echo -e "${PRIMARY}${BOLD}[ THE MAP ]   [ THE CHAIN ]   [ THE VAULT ]${NC}"
+echo -e "${MUTED}─────────────────────────────────────────────────────────────────${NC}"
+
+# 2. Header
 CURRENCY=$(python3 -c "import sys; sys.path.append('core'); import session; print(session.get_currency())")
-if [ -f "$BANNER_PATH" ]; then
-    echo -e "${CYAN}"
-    cat "$BANNER_PATH"
-    echo -e "${NC}"
-    echo -e "${MAGENTA}${BOLD}>> NETWORK STATUS: ${GREEN}ENCRYPTED${NC} | ${MAGENTA}VERSION: ${CYAN}2.0.7-BETA${NC} | ${MAGENTA}CURRENCY: ${YELLOW}${CURRENCY}${NC}\n"
-else
-    echo -e "${CYAN}${BOLD}=== SkyPulse CLI ===${NC}\n"
-fi
+echo -e "${PRIMARY}${BOLD}> SKY PULSE MONITOR${NC} ${MUTED}(v2.1-INTEL)${NC} | ${PRIMARY}CURRENCY: ${CURRENCY}${NC}"
 
 # Subcommand handling
 COMMAND=$1
 shift
 
 case $COMMAND in
-    currency)
-        NEW_CURR=$1
-        if [[ -z "$NEW_CURR" ]]; then
-            echo -e "${RED}Usage: ./skypulse.sh currency [USD/BRL/EUR/etc]${NC}"
-            exit 1
-        fi
-        python3 -c "import sys; sys.path.append('core'); import session; session.set_currency('$NEW_CURR')"
-        echo -e "${GREEN}[✓] Session currency set to $NEW_CURR${NC}"
-        ;;
     search)
         ORIGIN=$1
         DESTINATION=$2
         DATE=$3
+        RETURN_DATE=$4
         
         if [[ -z "$ORIGIN" || -z "$DESTINATION" || -z "$DATE" ]]; then
-            echo -e "${RED}Usage: ./skypulse.sh search [ORIGIN] [DEST] [DATE/RANGE]${NC}"
-            echo -e "Example: ./skypulse.sh search GRU NYC 15/04/2026"
-            echo -e "Range:   ./skypulse.sh search GRU NYC 15/04/2026-22/04/2026"
+            echo -e "${NEGATIVE}${BOLD}> ERROR: MISSING PARAMETERS${NC}"
+            echo -e "${MUTED}Usage: ./skypulse.sh search [ORIGIN] [DEST] [DATE] [RETURN_DATE]${NC}"
             exit 1
         fi
         
-        show_scanner "INTERCEPTING PACKETS FOR $ORIGIN -> $DESTINATION"
-        python3 core/search.py "$ORIGIN" "$DESTINATION" "$DATE"
+        if [[ -n "$RETURN_DATE" ]]; then
+            show_scanner "INITIALIZING INTERCEPTION: $ORIGIN ⇄ $DESTINATION (ROUND TRIP)"
+            python3 core/search.py "$ORIGIN" "$DESTINATION" "$DATE" "$RETURN_DATE"
+        else
+            show_scanner "INITIALIZING INTERCEPTION: $ORIGIN → $DESTINATION"
+            python3 core/search.py "$ORIGIN" "$DESTINATION" "$DATE"
+        fi
         ;;
+
     
     alert)
         ORIGIN=$1
@@ -75,35 +65,52 @@ case $COMMAND in
         PRICE=$4
         
         if [[ -z "$ORIGIN" || -z "$DESTINATION" || -z "$DATE" || -z "$PRICE" ]]; then
-            echo -e "${RED}Usage: ./skypulse.sh alert [ORIGIN] [DEST] [DATE] [MAX_PRICE]${NC}"
+            echo -e "${NEGATIVE}${BOLD}> ERROR: MISSING PARAMETERS${NC}"
+            echo -e "${MUTED}Usage: ./skypulse.sh alert [ORIGIN] [DEST] [DATE] [MAX_PRICE]${NC}"
             exit 1
         fi
         
         if python3 core/alerts.py create "$ORIGIN" "$DESTINATION" "$DATE" "$PRICE"; then
-            echo -e "${GREEN}[✓] Alert created for $ORIGIN → $DESTINATION below R$ $PRICE${NC}"
+            echo -e "${POSITIVE}${BOLD}> SUCCESS: ALERT REGISTERED IN THE CHAIN${NC}"
         else
-            echo -e "${RED}[✗] Failed to create alert.${NC}"
+            echo -e "${NEGATIVE}${BOLD}> ERROR: SYSTEM FAILURE DURING REGISTRATION${NC}"
         fi
         ;;
         
     check)
+        show_scanner "SCANNING THE CHAIN FOR PRICE DROPS"
         python3 core/alerts.py check
+        ;;
+
+    currency)
+        NEW_CURR=$1
+        if [[ -z "$NEW_CURR" ]]; then
+            echo -e "${NEGATIVE}${BOLD}> ERROR: CURRENCY REQUIRED${NC}"
+            exit 1
+        fi
+        python3 -c "import sys; sys.path.append('core'); import session; session.set_currency('$NEW_CURR')"
+        echo -e "${POSITIVE}${BOLD}> SESSION CURRENCY UPDATED: $NEW_CURR${NC}"
         ;;
 
     codes)
         QUERY=$1
         if [[ -z "$QUERY" ]]; then
-            echo -e "${RED}Usage: ./skypulse.sh codes [CITY/COUNTRY/CODE]${NC}"
+            echo -e "${NEGATIVE}${BOLD}> ERROR: QUERY REQUIRED${NC}"
             exit 1
         fi
         python3 core/airports.py "$QUERY"
         ;;
         
     *)
-        echo -e "${BOLD}Available commands:${NC}"
-        echo -e "  ${CYAN}search${NC} [ORIGIN] [DEST] [DATE]       - Search for flights"
-        echo -e "  ${CYAN}alert${NC}  [ORIGIN] [DEST] [DATE] [PRICE] - Create a price alert"
-        echo -e "  ${CYAN}check${NC}                          - Run all price alerts"
-        echo -e "  ${CYAN}codes${NC}  [QUERY]                  - Search for airport codes"
+        echo -e "\n${PRIMARY}${BOLD}> SYSTEM COMMANDS:${NC}"
+        echo -e "  ${PRIMARY}[ SEARCH ]${NC}  [ORIGIN] [DEST] [DATE]       - Intercept flight data"
+        echo -e "  ${PRIMARY}[ ALERT ]${NC}   [ORIGIN] [DEST] [DATE] [PRICE] - Watch for price drops"
+        echo -e "  ${PRIMARY}[ CHECK ]${NC}                                 - Scan active alerts"
+        echo -e "  ${PRIMARY}[ CODES ]${NC}   [QUERY]                        - Lookup station codes"
+        echo -e "  ${PRIMARY}[ CURRENCY ]${NC} [CODE]                         - Set session currency"
         ;;
 esac
+
+# 3. Bottom Ticker (Static)
+echo -e "${MUTED}─────────────────────────────────────────────────────────────────${NC}"
+echo -e "${PRIMARY}${BOLD}LIVE · PRICE DROP GRU→LIS · NEW ALERT CREATED · SYSTEM SECURE ·${NC}"

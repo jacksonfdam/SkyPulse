@@ -1,7 +1,13 @@
 import sqlite3
 import os
 import sys
-from search import perform_search
+from rich.console import Console
+from rich.text import Text
+from rich.panel import Panel
+
+# Add core to path to import session
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import session
 
 DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'data', 'skypulse.db')
 
@@ -17,7 +23,6 @@ def create_alert(origin, destination, date, max_price):
         conn.close()
         return True
     except Exception as e:
-        print(f"Error creating alert: {e}")
         return False
 
 def list_alerts():
@@ -29,23 +34,22 @@ def list_alerts():
         conn.close()
         return alerts
     except Exception as e:
-        print(f"Error listing alerts: {e}")
         return []
 
 def check_alerts():
+    console = Console()
     alerts = list_alerts()
+    
+    PRIMARY = "#00ff88"
+    MUTED = "#4aff99"
+    POSITIVE = "#00ff66"
+    NEGATIVE = "#ff4d4d"
+
     if not alerts:
-        print("No active alerts to check.")
+        console.print(f"[{NEGATIVE}]> NO ACTIVE ALERTS IN THE CHAIN.[/{NEGATIVE}]")
         return
 
-    # ANSI Colors
-    GREEN = '\033[0;32m'
-    RED = '\033[0;31m'
-    YELLOW = '\033[1;33m'
-    BOLD = '\033[1m'
-    NC = '\033[0m'
-
-    print(f"{YELLOW}> Processing {len(alerts)} alerts...{NC}\n")
+    console.print(f"[{PRIMARY}]> PROCESSING {len(alerts)} ACTIVE ALERTS[/{PRIMARY}]\n")
 
     from providers.kiwi import KiwiProvider
     from providers.amadeus import AmadeusProvider
@@ -53,13 +57,22 @@ def check_alerts():
     from providers.google_flights import GoogleFlightsProvider
 
     providers = [KiwiProvider(), AmadeusProvider(), SkyscannerProvider(), GoogleFlightsProvider()]
+    
+    current_currency = session.get_currency()
 
     for alert_id, origin, dest, date, max_price in alerts:
-        print(f"{BOLD}[Alert #{alert_id}]{NC} {origin} -> {dest} ({date}) | Target: R$ {max_price}")
+        # Mode 1 - Timeline View Marker
+        header_text = Text()
+        header_text.append("● ", style=f"bold {PRIMARY}")
+        header_text.append(f"[ {origin} → {dest} ] ", style=f"bold {PRIMARY}")
+        header_text.append(f"TARGET: {current_currency} {max_price} ", style="bold")
+        header_text.append(f"[ {date} ]", style=MUTED)
+        console.print(header_text)
         
+        console.print(f"[{PRIMARY}]│[/{PRIMARY}]")
+
         found_match = False
         lowest_price = float('inf')
-        best_flight = None
 
         for provider in providers:
             try:
@@ -67,17 +80,23 @@ def check_alerts():
                 for flight in results:
                     if flight['price'] < lowest_price:
                         lowest_price = flight['price']
-                        best_flight = flight
                     
                     if flight['price'] <= max_price:
                         found_match = True
-                        print(f"  {GREEN}[✓] MATCH FOUND!{NC} {flight['provider']} - {flight['airline']}: {BOLD}R$ {flight['price']}{NC}")
+                        match_text = Text()
+                        match_text.append(f"├─ ", style=PRIMARY)
+                        match_text.append("[MATCH] ", style=f"bold {POSITIVE}")
+                        match_text.append(f"{flight['provider']} - {flight['airline']}: ", style="")
+                        match_text.append(f"{current_currency} {flight['price']}", style=f"bold {POSITIVE}")
+                        console.print(match_text)
             except:
                 continue
 
         if not found_match:
-            print(f"  {RED}[-] No flights below R$ {max_price} found.{NC} Lowest: R$ {lowest_price}")
-        print("-" * 40)
+            console.print(f"[{PRIMARY}]├─[/{PRIMARY}] [{NEGATIVE}]NEGATIVE[/{NEGATIVE}] Lowest: {current_currency} {lowest_price}")
+        
+        console.print(f"[{PRIMARY}]│[/{PRIMARY}]")
+        console.print(f"[{PRIMARY}]──────────────────────────────────────────[/{PRIMARY}]")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -91,11 +110,8 @@ if __name__ == "__main__":
             
     elif action == "list":
         alerts = list_alerts()
-        if not alerts:
-            print("No active alerts.")
-        else:
-            for a in alerts:
-                print(f"ID {a[0]}: {a[1]} -> {a[2]} on {a[3]} | Max Price: R$ {a[4]}")
+        for a in alerts:
+            print(f"ID {a[0]}: {a[1]} -> {a[2]} on {a[3]} | Max Price: {a[4]}")
 
     elif action == "check":
         check_alerts()

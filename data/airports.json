@@ -26,5 +26,7 @@
   {"code": "IST", "city": "Istanbul", "country": "Turkey"},
   {"code": "DOH", "city": "Doha", "country": "Qatar"},
   {"code": "HKG", "city": "Hong Kong", "country": "China"},
-  {"code": "PVG", "city": "Shanghai", "country": "China"}
+  {"code": "PVG", "city": "Shanghai", "country": "China"},
+  {"code": "ARN", "city": "Stockholm", "country": "Sweden"},
+  {"code": "NVT", "city": "Navegantes", "country": "Brazil"}
 ]

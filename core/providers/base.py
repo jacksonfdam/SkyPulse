@@ -24,7 +24,8 @@ class FlightProvider(ABC):
         pass
 
     @abstractmethod
-    def search(self, origin: str, destination: str, date: str) -> List[Dict]:
+    def search(self, origin: str, destination: str, date: str, return_date: str = None) -> List[Dict]:
+
         """
         Search for flights and return a list of standardized results.
         Standard Result Format:
